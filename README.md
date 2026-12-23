@@ -1,5 +1,7 @@
 # Negative Keyword Finder
 
+[![CI](https://github.com/TomasFeiertag/limpiador-ppc/actions/workflows/ci.yml/badge.svg)](https://github.com/TomasFeiertag/limpiador-ppc/actions/workflows/ci.yml)
+
 Finds the words in a Google Ads search terms report that spend money without converting, and uses an LLM to decide only the cases that rules can't.
 
 **Stack:** Python · DuckDB · pandas · OpenAI / Google Gemini · Streamlit
@@ -33,9 +35,10 @@ flowchart LR
 ```bash
 git clone https://github.com/TomasFeiertag/limpiador-ppc.git
 cd limpiador-ppc
-pip install -r requirements.txt
-streamlit run app.py
+uv run streamlit run app.py
 ```
+
+This needs [uv](https://docs.astral.sh/uv/), which installs the dependencies on the first run. Then upload [`examples/search_terms.csv`](examples/search_terms.csv), an invented report from a company that sells GPS trackers for fleets.
 
 Paste your API key in the sidebar, or set `OPENAI_API_KEY` or `GEMINI_API_KEY`. Layers 1 and 2 work without a key.
 
@@ -48,9 +51,19 @@ A CSV with these columns:
 | Brand | crm software free | 12.40 | 0 |
 | Brand | crm for small business | 31.10 | 2 |
 
+## Tests
+
+```bash
+uv run pytest
+uv run ruff check .
+```
+
+The tests replace the LLM with a fake one, so they need no API key. They cover the cost aggregation, the rules, the validation of the model output and the app itself.
+
 ## Limitations
 
+- The rules ignore what the business sells. In the example file, `tracking` is marked as an automatic negative for a company that sells tracking.
 - The full cost of a search term is attributed to every word in it, so the total "wasted spend" counts some cost more than once.
 - Words are evaluated one at a time. Multi-word intents such as "near me" are caught by a distinctive word.
-- There is no labelled evaluation set yet, so classification quality has not been measured.
+- There is no labelled evaluation set yet, so classification quality has not been measured. The [benchmark design](docs/benchmark.md) explains how it will be, and how an agent with access to the business catalog should fix the rules problem.
 - The interface is in Spanish.
