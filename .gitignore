@@ -15,3 +15,7 @@ terminos_mock.csv
 
 # Material de marketing (no público)
 marketing/
+
+# Herramientas
+.pytest_cache/
+.ruff_cache/
